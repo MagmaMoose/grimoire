@@ -220,7 +220,8 @@ transcribe mic                      # show inputs, cameras, and whether it would
 
 A failed run exits non-zero, and a recording another `transcribe` process is already working
 on exits `75` and is left to that process, so the launchd watcher and the macOS app never
-file the same recording twice.
+file the same recording twice. A recording with no audio track (a screen capture without
+sound, say) exits `1` with a "No audio track" message and writes nothing.
 
 ### Teams transcripts and digests
 

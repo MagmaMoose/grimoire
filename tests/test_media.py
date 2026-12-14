@@ -184,3 +184,29 @@ def test_has_video_stream_false_when_ffprobe_fails(monkeypatch):
 
     monkeypatch.setattr(media.subprocess, "run", _boom)
     assert media.has_video_stream("/broken.mov") is False
+
+
+def test_has_audio_stream_true_when_ffprobe_lists_one(monkeypatch):
+    monkeypatch.setattr(
+        media.subprocess,
+        "run",
+        lambda *a, **k: subprocess.CompletedProcess(a[0], 0, stdout="1\n", stderr=""),
+    )
+    assert media.has_audio_stream("/v.mov") is True
+
+
+def test_has_audio_stream_false_for_silent_video(monkeypatch):
+    monkeypatch.setattr(
+        media.subprocess,
+        "run",
+        lambda *a, **k: subprocess.CompletedProcess(a[0], 0, stdout="", stderr=""),
+    )
+    assert media.has_audio_stream("/silent.mp4") is False
+
+
+def test_has_audio_stream_true_when_ffprobe_fails(monkeypatch):
+    def _boom(*a, **k):
+        raise subprocess.CalledProcessError(1, a[0])
+
+    monkeypatch.setattr(media.subprocess, "run", _boom)
+    assert media.has_audio_stream("/broken.mov") is True
