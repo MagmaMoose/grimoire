@@ -147,7 +147,7 @@ def has_audio_stream(path):
     A failed or missing ffprobe answers True: ffmpeg then reports the real error.
     """
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603 - argv list, no shell, absolute path
             [
                 ffprobe_bin(),
                 "-v",
