@@ -137,6 +137,38 @@ def extract_audio(video_path, audio_path):
     return audio_path
 
 
+class NoAudioStreamError(Exception):
+    """The recording has no audio track, so there is nothing to transcribe."""
+
+
+def has_audio_stream(path):
+    """False only when ffprobe positively reports no audio stream.
+
+    A failed or missing ffprobe answers True: ffmpeg then reports the real error.
+    """
+    try:
+        result = subprocess.run(  # nosec B603 - argv list, no shell, absolute path
+            [
+                ffprobe_bin(),
+                "-v",
+                "error",
+                "-select_streams",
+                "a",
+                "-show_entries",
+                "stream=index",
+                "-of",
+                "csv=p=0",
+                os.path.abspath(path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return True
+    return bool(result.stdout.strip())
+
+
 def has_video_stream(path):
     """True when the file carries a video stream."""
     try:

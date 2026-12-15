@@ -72,3 +72,32 @@ def test_a_clean_run_reports_success(monkeypatch, tmp_path):
     status = processing.process_video_file(str(recording), {}, title="Budget call")
     assert status == processing.EXIT_OK
     assert seen["title"] == "Budget call"
+
+
+def test_no_audio_track_fails_cleanly_without_traceback(monkeypatch, tmp_path, capsys):
+    recording = tmp_path / "silent.mp4"
+    recording.write_bytes(b"x")
+
+    def silent(*args, **kwargs):
+        raise processing.NoAudioStreamError("No audio track in silent.mp4; nothing to transcribe.")
+
+    monkeypatch.setattr(processing, "process_recording", silent)
+    assert processing.process_video_file(str(recording), {}) == processing.EXIT_FAILED
+    captured = capsys.readouterr()
+    assert "No audio track" in captured.out
+    assert "Traceback" not in captured.err
+
+
+def test_no_audio_track_fails_cleanly_in_flat_mode(monkeypatch, tmp_path, capsys):
+    recording = tmp_path / "silent.mp4"
+    recording.write_bytes(b"x")
+
+    def silent(*args, **kwargs):
+        raise processing.NoAudioStreamError("No audio track in silent.mp4; nothing to transcribe.")
+
+    monkeypatch.setattr(processing, "transcribe_video", silent)
+    status = processing.process_video_file(str(recording), {"meeting_mode": False})
+    assert status == processing.EXIT_FAILED
+    captured = capsys.readouterr()
+    assert "No audio track" in captured.out
+    assert "Traceback" not in captured.err

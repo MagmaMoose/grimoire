@@ -20,7 +20,7 @@ import sys
 import tempfile
 from difflib import SequenceMatcher
 
-from .media import extract_audio
+from .media import NoAudioStreamError, extract_audio, has_audio_stream
 from .segments import Segment
 
 # Base URLs for the ggml models hosted on Hugging Face.
@@ -321,6 +321,8 @@ def transcribe_video_segments(video_path, config=None):
     # parsed as an option by the ffmpeg/whisper-cli subprocess (argument
     # injection, e.g. via a malicious filename dropped into a watched folder).
     video_path = os.path.abspath(video_path)
+    if not has_audio_stream(video_path):
+        raise NoAudioStreamError(f"No audio track in {video_path}; nothing to transcribe.")
     print(f"Extracting audio from {video_path}...")
 
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_audio:

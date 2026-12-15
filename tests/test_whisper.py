@@ -221,6 +221,7 @@ def whisper_env(monkeypatch):
         return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     monkeypatch.setattr(whisper.subprocess, "run", fake_run)
+    monkeypatch.setattr(whisper, "has_audio_stream", lambda path: True)
     return calls
 
 
@@ -401,3 +402,12 @@ def test_distinct_long_sentences_survive():
     )
     assert dropped == 0
     assert len(kept) == 2
+
+
+def test_transcribe_video_without_audio_track_raises_before_ffmpeg(
+    whisper_env, monkeypatch, base_config
+):
+    monkeypatch.setattr(whisper, "has_audio_stream", lambda path: False)
+    with pytest.raises(whisper.NoAudioStreamError, match="No audio track"):
+        whisper.transcribe_video_segments("/some/silent.mp4", base_config)
+    assert whisper_env == []

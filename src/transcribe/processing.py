@@ -17,7 +17,13 @@ from .llm import (
     summarize_with_openai,
 )
 from .locks import AlreadyClaimed, claim
-from .media import cut_video, has_video_stream, probe_duration, recording_started_at
+from .media import (
+    NoAudioStreamError,
+    cut_video,
+    has_video_stream,
+    probe_duration,
+    recording_started_at,
+)
 from .notes import (
     apply_corrections,
     generate_notes,
@@ -527,6 +533,9 @@ def process_video_file(video_file, config=None, write_json=False, title=None):
                 return _process_video_file_flat(video_file, config, write_json)
             try:
                 process_recording(video_file, config, write_json=write_json, title=title)
+            except NoAudioStreamError as e:
+                print(f"\n{e}")
+                return EXIT_FAILED
             except Exception as e:
                 print(f"\nError processing {video_file}: {e}")
                 import traceback
@@ -642,6 +651,9 @@ def _process_video_file_flat(video_file, config, write_json=False):
         print(f"{'=' * 60}\n")
         return EXIT_OK
 
+    except NoAudioStreamError as e:
+        print(f"\n{e}")
+        return EXIT_FAILED
     except Exception as e:
         print(f"\nError processing {video_file}: {e}")
         import traceback
