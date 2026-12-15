@@ -651,6 +651,9 @@ def _process_video_file_flat(video_file, config, write_json=False):
         print(f"{'=' * 60}\n")
         return EXIT_OK
 
+    except NoAudioStreamError as e:
+        print(f"\n{e}")
+        return EXIT_FAILED
     except Exception as e:
         print(f"\nError processing {video_file}: {e}")
         import traceback
