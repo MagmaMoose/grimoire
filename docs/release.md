@@ -13,9 +13,8 @@ On every push to `main` that changes more than docs (`**/*.md`, `docs/**`, `mkdo
    tags it and publishes the GitHub release. Caldrith provisions this file from
    `MagmaMoose/admin`, so edits made here are overwritten on the next sync.
 2. **Publish binaries** (`.github/workflows/publish.yml`) runs on `release: published`:
-   - **build**: PyInstaller builds `transcribe.spec` from the release tag on `macos-15` (the
-     published asset) and `macos-14` (a compatibility build that is not published), and runs
-     `--help` on each.
+   - **build**: PyInstaller builds `transcribe.spec` from the release tag on `macos-15` and runs
+     `--help` on it.
    - **upload**: attaches `transcribe-macos-arm64` and `SHA256SUMS` to the release.
    - **bump-homebrew**: opens `bump-transcribe-<version>` on
      [MagmaMoose/homebrew-tap](https://github.com/MagmaMoose/homebrew-tap) with the new url and
