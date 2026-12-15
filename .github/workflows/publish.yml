@@ -43,17 +43,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS-only tool. macos-13 (the last Intel runner) is deprecated/removed,
-        # so we build on the two current Apple-Silicon runners. Both are arm64; the
-        # macos-15 build is the published release asset, macos-14 is kept as a
-        # backwards-compat build so we catch macOS-version regressions before users.
+        # macOS-only tool. GitHub has retired the macos-13 and macos-14 runners, and a
+        # matrix leg on a retired runner is cancelled, which skips the upload and the tap bump.
         include:
           - runner: macos-15
             arch: arm64
             artifact_name: transcribe-macos-arm64
-          - runner: macos-14
-            arch: arm64
-            artifact_name: transcribe-macos-arm64-macos14
 
     steps:
       - name: Checkout
