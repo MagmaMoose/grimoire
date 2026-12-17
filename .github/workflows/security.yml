@@ -77,15 +77,13 @@ jobs:
     # has to say out loud that it is still pull-request-only. Without this guard
     # every merge silently gets the ~15-minute scan back.
     if: github.event_name == 'pull_request'
-    # Runner routing, rendered by visibility — see `template_vars` at the top of
-    # settings.yml. `runs_on_amd64`, NOT `runs_on`: Chargate is amd64-only in
-    # practice (arm64 runs MegaLinter's per-linter images sequentially and the job
-    # never finishes — see the note on the var). Public repos get a literal
-    # `ubuntu-latest` (GitHub-hosted minutes are free on public repos, and this
-    # keeps them out of the self-hosted queue); private/internal repos get the
-    # amd64-pinned expression,
-    # so blanking that variable is still the instant escape hatch if the
-    # self-hosted runners bomb out.
+    # Runner routing, rendered by visibility: see `template_vars` at the top of
+    # settings.yml. `runs_on_chargate`, NOT `runs_on`: private/internal repos run
+    # this job on the arm64 pool, which keeps its image pulls and scans off the
+    # on-prem amd64 runners. Public repos get a literal `ubuntu-latest`
+    # (GitHub-hosted minutes are free on public repos, and this keeps them out of
+    # the self-hosted queue). Blanking SELFHOSTED_GITHUB_RUNNER is still the
+    # instant escape hatch if the self-hosted runners bomb out.
     runs-on: ubuntu-latest
     steps:
       # v2.11.55 IS THE FLOOR: from it, every upload carries a `repo:<name>`
@@ -93,7 +91,7 @@ jobs:
       # Diatreme's assembled-image one — and nothing downstream can tell they
       # belong together without it. The DefectDojo sync uses that tag to put a
       # repo in one product instead of two (MagmaMoose/chargate#87).
-      - uses: magmamoose/chargate@21a876f1911604ec9b7515c2e4385a0344662bb0 # v2.11.73
+      - uses: magmamoose/chargate@bb5861398a35caa56fce1d7cf258b52c55524fbe # v2.11.78
         with:
           defectdojo_url: ${{ vars.MM_DEFECTDOJO_URL }}
           defectdojo_token: ${{ secrets.MM_DEFECTDOJO_API_KEY }}
@@ -121,14 +119,14 @@ jobs:
   # breakage for three months. A Dependency-Track OUTAGE still only warns.
   sbom:
     if: github.event_name == 'push'
-    # `runs_on`, not `runs_on_amd64`: no MegaLinter here, so no arch constraint.
+    # `runs_on`, not `runs_on_chargate`: no MegaLinter here, so the general pool.
     runs-on: ubuntu-latest
     # Narrower than the workflow default on purpose: this job posts no comment,
     # uploads no SARIF and mints no OIDC token. It reads the repo and calls out.
     permissions:
       contents: read
     steps:
-      - uses: magmamoose/chargate@21a876f1911604ec9b7515c2e4385a0344662bb0 # v2.11.73
+      - uses: magmamoose/chargate@bb5861398a35caa56fce1d7cf258b52c55524fbe # v2.11.78
         with:
           sbom_only: 'true'
           # Shallow on purpose. fetch_depth defaults to 0 because NET-NEW gating

@@ -38,7 +38,7 @@ jobs:
   # `diatreme` — and it is the context the ruleset would name if this is ever made
   # required, so it must not be renamed or turned into a matrix.
   brimyr:
-    # Same routing as the rest of the fleet (`runs_on`), NOT Chargate's amd64 pin:
+    # Same routing as the rest of the fleet (`runs_on`), NOT Chargate's pool:
     # Brimyr runs the repo's own test suite and has no architecture constraint.
     runs-on: ubuntu-latest
     steps:
