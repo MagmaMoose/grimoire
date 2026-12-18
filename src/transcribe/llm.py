@@ -27,6 +27,7 @@ the transcript is still worth having on its own.
 """
 
 import json
+import re
 
 # Default models per provider. ``claude-haiku-4-5-20251001`` is the current
 # Claude Haiku 4.5 model id.
@@ -234,7 +235,13 @@ def _openai_complete_json(
         raise TruncatedCompletion(
             f"model ran out of output budget (finish_reason={choice.finish_reason!r})"
         )
-    return json.loads(content)
+    return json.loads(_strip_code_fence(content))
+
+
+def _strip_code_fence(text):
+    # JSON mode is only advisory behind some proxies, and models there still fence the object.
+    match = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\s*```\s*", text, re.DOTALL)
+    return match.group(1) if match else text
 
 
 def _complete(config, system, user, max_tokens, temperature):
