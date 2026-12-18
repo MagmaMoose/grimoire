@@ -312,6 +312,13 @@ def test_complete_json_returns_parsed_object(fake_openai, base_config):
     assert complete_json(base_config, "s", "u", {"type": "object"}) == {"title": "Routing review"}
 
 
+def test_openai_json_inside_a_code_fence_is_parsed(fake_openai, base_config):
+    base_config["llm_provider"] = "openai"
+    base_config["openai_api_key"] = "k"
+    fake_openai["set_content"]('```json\n{"title": "Routing review"}\n```')
+    assert complete_json(base_config, "s", "u", {"type": "object"}) == {"title": "Routing review"}
+
+
 def test_complete_json_without_api_key_returns_none(base_config):
     base_config["anthropic_api_key"] = ""
     assert complete_json(base_config, "s", "u", {"type": "object"}) is None
