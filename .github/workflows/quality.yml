@@ -70,7 +70,7 @@ jobs:
       # a clean skip. v1.11.0's change gives mcp 96.6% on #1's diff, and installed
       # Node on firefly-amd64 (MagmaMoose/mcp#3). v1.12.2's change gives a working run
       # on firefly-amd64 again: Node 26 provisioned and the suite run (MagmaMoose/mcp#24).
-      - uses: magmamoose/brimyr@f688e110f5d88cedfa1458ac6ae1c2197c6e7aca # v1.12.2
+      - uses: magmamoose/brimyr@435bd5ea35f54973dfae6b66197eb6a7cf58f809 # v1.13.1
         with:
           # `threshold` is deliberately absent: 80 is the action's own default, and
           # naming it here would be a second place to keep in sync with the tool.

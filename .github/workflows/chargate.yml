@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   security:
-    uses: magmamoose/chargate/.github/workflows/gate.yml@cf36017321c40bbbed0bb954d18e3cf03a358d52 # v2.11.74
+    uses: magmamoose/chargate/.github/workflows/gate.yml@172deb9b16548602c591ac421ebd15f405c127c4 # v2.11.83
